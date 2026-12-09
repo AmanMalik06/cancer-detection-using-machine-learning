@@ -1,118 +1,156 @@
-# Cancer Detection Using Machine Learning
+<h1 align="center">OncoScan · Cancer Detection using Machine Learning</h1>
 
-A hybrid diagnostic-support web application for **breast and lung cancer**. It accepts either a **medical image** (mammogram or CT scan) or a **PDF clinical report** and returns a benign / malignant prediction through a Django web interface.
+<p align="center">
+  A Django web app that detects <b>breast</b> and <b>lung</b> cancer from medical images and reports,
+  using two CNNs and a logistic regression model.
+</p>
 
-Final-year B.E. project (Computer Science & Engineering), Nitte Meenakshi Institute of Technology, Bengaluru (VTU), 2024–25.
+<p align="center">
+  <a href="#live-demo"><img alt="Live demo" src="https://img.shields.io/badge/demo-live-brightgreen"></a>
+  <img alt="Python" src="https://img.shields.io/badge/python-3.10-blue">
+  <img alt="Django" src="https://img.shields.io/badge/django-5.1-0C4B33">
+  <img alt="TensorFlow" src="https://img.shields.io/badge/tensorflow-2.18-FF6F00">
+  <img alt="scikit-learn" src="https://img.shields.io/badge/scikit--learn-1.5-F7931E">
+</p>
 
-> **Disclaimer:** this is an academic project. It is not a medical device and must not be used for real diagnosis.
+<p align="center">
+  <img src="docs/home.png" alt="OncoScan home page" width="85%">
+</p>
+
+## What it does
+
+You upload a file, the matching model looks at it, and you get a prediction with a confidence score
+and a short note on what it means. There are three detectors:
+
+| Detector | Input | Model | Output |
+|---|---|---|---|
+| **Breast image** | Breast tissue image (JPG/PNG) | CNN, TensorFlow/Keras | Benign / Malignant |
+| **Breast report** | PDF report with the 30 Wisconsin cell measurements | Logistic Regression, scikit-learn | Benign / Malignant |
+| **Lung CT** | Single CT slice (JPG/PNG) | CNN, TensorFlow/Keras | Normal / Benign / Malignant |
+
+Every page has a row of **sample scans you can click** to try it instantly, so you don't need your own medical images.
+
+<p align="center">
+  <img src="docs/breast.png" alt="Breast cancer page" width="49%">
+  <img src="docs/lung.png" alt="Lung cancer page" width="49%">
+</p>
+
+## Live demo
+
+**👉 [Open OncoScan](https://huggingface.co/spaces/AmanMalik06/oncoscan)**
+
+It runs on a free Hugging Face Space, so if nobody has used it for a while the first load can take
+a minute while it wakes up.
 
 ## Results
 
-All figures below are the ones reported in the project report (*Cancer Detection Using Machine Learning*, Chapters 4–6).
+These are the accuracies we reported in our final-year project report:
 
-| Input | Model | Task | Reported accuracy |
-|---|---|---|---|
-| Mammogram image | CNN (TensorFlow/Keras) | Breast cancer detection | **93.5%** |
-| Lung CT image | CNN (TensorFlow/Keras) | Lung cancer detection | **91.2%** |
-| PDF report (30 clinical features) | Logistic Regression (scikit-learn) | Breast cancer classification | **up to 95.6%** (85.7%–95.6% across runs) |
+| Model | Accuracy |
+|---|---|
+| Breast image CNN | **93.5%** |
+| Lung CT CNN | **91.2%** |
+| Breast report Logistic Regression | **up to 95.6%** (85.7% to 95.6% across runs) |
 
-Other results from the report:
-
-- The report records accuracy only. It does not give precision, recall or a confusion matrix.
-- Typical response time was 3–5 seconds. In the concurrency test, 10 simultaneous image requests all completed in under 5 seconds.
-- Missing report features are handled by mean imputation, and the 7 functional test cases below all passed.
+Response time is about 3 to 5 seconds per prediction on a normal laptop CPU.
 
 ## How it works
 
-**Image path**
+**Images (breast and lung)**
+1. The uploaded image is saved to a temp file, resized to 128×128 and normalised to 0–1.
+2. It goes through the matching CNN (`model/breast_cancer_model.h5` or `model/lung_cancer.h5`).
+3. The breast CNN has a single sigmoid output (benign vs malignant). The lung CNN has a 3-class softmax (benign, malignant, normal).
+4. The temp file is deleted straight away. Nothing you upload is stored.
 
-1. The user uploads a mammogram or CT image.
-2. The image is resized, denoised with a Gaussian blur and normalised to [0, 1].
-3. A CNN built with TensorFlow/Keras (`.h5` model) predicts benign or malignant and returns a confidence score.
+**PDF reports (breast)**
+1. `pdfplumber` pulls the text out of the PDF.
+2. Regex finds the 30 features from the Wisconsin Diagnostic Breast Cancer dataset
+   (`radius_mean`, `texture_mean`, `concave_points_worst`, …).
+3. They're fed to a logistic regression model (`model/breast_cancer_model.pkl`).
 
-**PDF report path**
+**Model architectures**
+- *Breast CNN:* 3 conv layers (32/64/128 filters, 3×3, ReLU) with max pooling, a 128-unit dense layer, dropout and a sigmoid output. Adam + binary cross-entropy.
+- *Lung CNN:* 5 conv blocks with batch norm and a residual connection, a 256-unit dense layer and a 3-class softmax. Adam + categorical cross-entropy.
+- *Logistic Regression:* liblinear solver, L2 penalty, C = 1.0, on 30 standardised features.
 
-1. The user uploads a clinical report as a PDF.
-2. `pdfplumber` reads the pages, and regular expressions extract the 30 diagnostic features (`radius_mean`, `texture_mean`, `concavity_mean`, `area_worst`, and so on).
-3. Missing values are filled by mean imputation, and the features are standardised with a z-score.
-4. A Logistic Regression model predicts 0 (benign) or 1 (malignant).
+## Run it on your own machine
 
-Uploaded files are not stored after processing.
+You need **Python 3.10** (TensorFlow 2.18 doesn't support 3.13 yet). On Windows:
 
-## Model details
+```powershell
+git clone https://github.com/AmanMalik06/cancer-detection-using-machine-learning.git
+cd cancer-detection-using-machine-learning
 
-**CNN training setup (report, Table 4.1)**
+python -m venv .venv
+.\.venv\Scripts\activate
+pip install -r requirements.txt
 
-| Parameter | Value |
-|---|---|
-| Convolutional layers | 3 (32, 64, 128 filters), 3×3 kernels, ReLU |
-| Pooling | MaxPooling2D (2×2) |
-| Dropout | 0.25 |
-| Dense layers | 2 (128 units, then 1 sigmoid output) |
-| Optimizer / loss | Adam / binary cross-entropy |
-| Epochs | 20 |
+python manage.py runserver
+```
 
-**Logistic Regression (report, Tables 4.2–4.3)**
+On macOS / Linux it's the same, except you activate with `source .venv/bin/activate`.
 
-| Parameter | Value |
-|---|---|
-| Solver / penalty | liblinear / L2 |
-| Regularisation C | 1.0 |
-| Features | 30 standardised numeric features |
-| Output | 0 = benign, 1 = malignant |
+Then open **http://127.0.0.1:8000** in your browser. The first start takes 10–20 seconds because
+TensorFlow loads both models into memory.
 
-The largest positive coefficients are `concave_points_worst` (0.689), `concave_points_mean` (0.563) and `concavity_worst` (0.442). The largest negative one is `radius_mean` (−1.878).
+> The install pulls in TensorFlow, which is a big download (about 500 MB), so give it a few minutes.
 
-## Testing
+### Running with Docker
 
-| ID | Input | Expected | Result |
-|---|---|---|---|
-| TC001 | Benign mammogram (PNG, 128×128) | Benign | Pass |
-| TC002 | Malignant CT scan (JPG, noisy) | Malignant | Pass |
-| TC003 | Corrupt / empty image | Error handled | Pass |
-| TC004 | PDF report with all 30 features | Malignant | Pass |
-| TC005 | PDF report missing 5 features | Benign (approximated) | Pass |
-| TC006 | Unstructured-text PDF | Parsing error handled | Pass |
-| TC007 | 10 simultaneous image requests | All predictions in under 5 s | Pass |
+```bash
+docker build -t oncoscan .
+docker run -p 7860:7860 oncoscan
+```
 
-## Repository contents
+Then open http://localhost:7860.
 
-| File | Contents |
-|---|---|
-| `Breast-Cancer-Detection-by-Machine-Learning--main-…zip` | Django project layout (`cancer_detection`, `home_page`, `breast_cancer`, `lung_cancer`, `advance` apps) and the two trained models, `model/breast_cancer_model.h5` and `model/lung_cancer.h5` |
-| `Lung Cancer Examples-…zip` | Sample lung CT images, in benign (`B`) and malignant (`M`) folders |
-| `Breast cancer Examples-…zip` | Folder structure for sample mammograms (`benign`, `malignant`); the folders are empty in this archive |
+## Project structure
 
-### Notes on the shipped models
+```
+├── cancer_detection/     Django settings and root URLs
+├── home_page/            Landing page
+├── breast_cancer/        Breast image + PDF report detection (views, model loading, PDF parsing)
+├── lung_cancer/          Lung CT detection
+├── model/                Trained models (.h5 CNNs and the .pkl logistic regression)
+├── templates/            Pages (Tailwind CSS, shared base layout)
+├── static/samples/       Sample scans and reports used by the "try a sample" buttons
+├── docs/                 Screenshots for this README
+├── Dockerfile            Container used for the live demo
+└── requirements.txt
+```
 
-- The training notebooks, datasets and the Logistic Regression `.pkl` are not part of this repository.
-- The shipped breast model (`breast_cancer_model.h5`) has three conv layers (32/64/128 filters), a 128-unit dense layer, **0.5** dropout and a single sigmoid output. It was compiled with binary cross-entropy and Adam.
-- The shipped lung model (`lung_cancer.h5`) is a different network: five conv blocks with batch normalisation, one residual connection, a 256-unit dense layer and a **3-class softmax** output. It was compiled with categorical cross-entropy and Adam.
-- The test-case table in the report uses 128×128 input, while Table 4.1 lists 224×224. The accuracy figures above are quoted from the report and have not been re-measured against these `.h5` files.
+## Datasets
 
-## Tech stack
+The datasets themselves aren't in this repo because of their size. If you want to retrain the models, these are the public datasets we used:
 
-Python · TensorFlow / Keras · scikit-learn · OpenCV · pdfplumber · Django · Tailwind CSS · HTML / CSS / JavaScript · Jupyter Notebook · VS Code
+- **Breast tissue images:** [BreakHis](https://web.inf.ufpr.br/vri/databases/breast-cancer-histopathological-database-breakhis/) (benign and malignant breast tumour histopathology images)
+- **Breast reports:** [Wisconsin Diagnostic Breast Cancer (WDBC)](https://archive.ics.uci.edu/dataset/17/breast+cancer+wisconsin+diagnostic), UCI Machine Learning Repository
+- **Lung CT scans:** [IQ-OTH/NCCD Lung Cancer Dataset](https://www.kaggle.com/datasets/hamdallak/the-iqothnccd-lung-cancer-dataset)
 
-## Limitations
+The sample images in `static/samples/` are a handful of examples taken from BreakHis and IQ-OTH/NCCD. The two sample PDF
+reports were made from real rows of the WDBC dataset so the report reader has something to parse.
 
-- Performance depends on the quality and balance of the training data.
-- PDF parsing can fail on inconsistently formatted or unstructured reports.
-- The system runs as a standalone tool and is not integrated with hospital EHR systems.
-- CNN predictions are not explainable.
+## Important
 
-## Future work
+This is a student research project built to learn how deep learning can be applied to medical images.
+The models were trained on public datasets and haven't been tested on real hospital data, so the predictions
+can be wrong. **It is not a diagnostic tool and shouldn't be used to make any health decision.** If you're
+worried about your health, please see a doctor.
 
-- Integration with hospital databases (EHR).
-- A better PDF parser using NLP and layout-aware models such as LayoutLM.
-- Explainability with Grad-CAM or SHAP.
-- A mobile app.
-- OCR and translation for regional-language reports.
+## Limitations and next steps
+
+- Accuracy depends heavily on the training data. Scans from a different machine or hospital might not work as well.
+- The breast CNN is noticeably less sure of itself on benign images than on malignant ones.
+- The PDF reader expects a `feature_name: value` layout and will fail on scanned or free-form reports.
+- The CNNs don't explain their decisions. Adding Grad-CAM heatmaps would show which part of the scan drove the prediction.
+- Better PDF parsing with OCR / layout-aware models, and a proper train/validation/test report with precision and recall.
 
 ## Team
 
-- Abinash Yadav
+Final-year B.E. project (Computer Science & Engineering), Nitte Meenakshi Institute of Technology, Bengaluru, 2024–25.
+
 - **Aman Malik**
+- Abinash Yadav
 - Vrishab Magotra
 
-Project guide: Dr. Sujata Joshi, Professor, Department of CSE, Nitte Meenakshi Institute of Technology.
+Guided by Dr. Sujata Joshi, Professor, Department of CSE, NMIT.
