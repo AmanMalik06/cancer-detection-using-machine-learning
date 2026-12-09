@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.pdf binary
+*.h5 binary
+*.pkl binary
+*.png binary
+*.jpg binary
