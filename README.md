@@ -17,6 +17,15 @@
   <img src="docs/home.png" alt="OncoScan home page" width="85%">
 </p>
 
+## Try it in 30 seconds
+
+1. Open the **[live demo](https://huggingface.co/spaces/AmanMalik06/oncoscan)** (no sign-up needed).
+2. Go to **Breast** or **Lung** in the top bar.
+3. Click any of the sample scans under the upload box. The prediction and confidence show up on the right.
+
+Want to run it locally instead? Clone the repo and double-click **`run.bat`** (Windows) or run **`./run.sh`** (macOS/Linux).
+It sets everything up on the first run and opens the app in your browser.
+
 ## What it does
 
 You upload a file, the matching model looks at it, and you get a prediction with a confidence score
@@ -75,7 +84,12 @@ Response time is about 3 to 5 seconds per prediction on a normal laptop CPU.
 
 ## Run it on your own machine
 
-You need **Python 3.10** (TensorFlow 2.18 doesn't support 3.13 yet). On Windows:
+You need **Python 3.10** (TensorFlow 2.18 doesn't support 3.13 yet).
+
+**The easy way:** run `run.bat` on Windows or `./run.sh` on macOS/Linux. It creates a virtual environment,
+installs the requirements the first time, and starts the server.
+
+**The manual way** (Windows):
 
 ```powershell
 git clone https://github.com/AmanMalik06/cancer-detection-using-machine-learning.git
@@ -115,6 +129,7 @@ Then open http://localhost:7860.
 ├── templates/            Pages (Tailwind CSS, shared base layout)
 ├── static/samples/       Sample scans and reports used by the "try a sample" buttons
 ├── docs/                 Screenshots for this README
+├── run.bat / run.sh      One-step setup and start scripts
 ├── Dockerfile            Container used for the live demo
 └── requirements.txt
 ```
