@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<section class="relative overflow-hidden grid-bg">
+    <div class="absolute -top-24 -left-24 w-96 h-96 bg-rose-300/30 rounded-full blur-3xl"></div>
+    <div class="absolute -bottom-24 -right-24 w-96 h-96 bg-sky-300/30 rounded-full blur-3xl"></div>
+
+    <div class="relative max-w-6xl mx-auto px-4 sm:px-6 py-20 md:py-28 text-center animate-rise">
+        <span class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider bg-white border border-slate-200 rounded-full px-3 py-1 text-slate-600 shadow-sm">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span> 3 trained models · runs in seconds
+        </span>
+        <h1 class="mt-6 text-4xl md:text-6xl font-extrabold tracking-tight text-slate-900">
+            Early detection,<br class="hidden sm:block">
+            <span class="bg-gradient-to-r from-rose-500 to-sky-600 bg-clip-text text-transparent">one upload away.</span>
+        </h1>
+        <p class="mt-6 max-w-2xl mx-auto text-lg text-slate-600">
+            OncoScan runs deep learning models on breast tissue images, lung CT scans and breast biopsy
+            reports to flag whether what it sees looks benign or malignant.
+        </p>
+        <div class="mt-10 flex flex-col sm:flex-row gap-3 justify-center">
+            <a href="{% url 'predict_cancer' %}" class="inline-flex items-center justify-center gap-2 bg-rose-500 hover:bg-rose-600 text-white font-semibold px-6 py-3 rounded-xl shadow-lg shadow-rose-500/20 transition">
+                Try breast detection
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+            </a>
+            <a href="{% url 'lung_cancer_detection' %}" class="inline-flex items-center justify-center gap-2 bg-sky-600 hover:bg-sky-700 text-white font-semibold px-6 py-3 rounded-xl shadow-lg shadow-sky-600/20 transition">
+                Try lung detection
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Models -->
+<section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+    <h2 class="text-2xl md:text-3xl font-bold text-slate-900 text-center">What's under the hood</h2>
+    <p class="mt-2 text-center text-slate-500">Each detector is its own model, trained separately.</p>
+
+    <div class="mt-10 grid gap-6 md:grid-cols-3">
+        <a href="{% url 'predict_cancer' %}" class="group bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:shadow-xl hover:-translate-y-1 transition">
+            <div class="w-12 h-12 rounded-xl bg-rose-100 text-rose-600 grid place-items-center text-2xl">🔬</div>
+            <h3 class="mt-4 font-bold text-lg">Breast image CNN</h3>
+            <p class="mt-2 text-sm text-slate-600">A convolutional network that looks at a breast tissue image (resized to 128×128) and classifies it as benign or malignant.</p>
+            <p class="mt-4 text-xs font-semibold text-rose-600">TensorFlow / Keras →</p>
+        </a>
+        <a href="{% url 'predict_cancer' %}" class="group bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:shadow-xl hover:-translate-y-1 transition">
+            <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-600 grid place-items-center text-2xl">📄</div>
+            <h3 class="mt-4 font-bold text-lg">Biopsy report reader</h3>
+            <p class="mt-2 text-sm text-slate-600">Pulls the 30 cell-nucleus measurements out of a PDF report and feeds them to a logistic regression model.</p>
+            <p class="mt-4 text-xs font-semibold text-amber-600">pdfplumber + scikit-learn →</p>
+        </a>
+        <a href="{% url 'lung_cancer_detection' %}" class="group bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:shadow-xl hover:-translate-y-1 transition">
+            <div class="w-12 h-12 rounded-xl bg-sky-100 text-sky-600 grid place-items-center text-2xl">🫁</div>
+            <h3 class="mt-4 font-bold text-lg">Lung CT CNN</h3>
+            <p class="mt-2 text-sm text-slate-600">A three-class CNN that sorts a CT slice into normal, benign or malignant, with a confidence score.</p>
+            <p class="mt-4 text-xs font-semibold text-sky-600">TensorFlow / Keras →</p>
+        </a>
+    </div>
+</section>
+
+<!-- How it works -->
+<section class="bg-white border-y border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-16 grid gap-10 md:grid-cols-3">
+        <div>
+            <div class="text-sm font-bold text-slate-400">01</div>
+            <h3 class="mt-1 font-bold text-lg">Upload</h3>
+            <p class="mt-2 text-sm text-slate-600">Drop in a JPG/PNG scan or a PDF report. Files are processed on the fly and deleted straight after.</p>
+        </div>
+        <div>
+            <div class="text-sm font-bold text-slate-400">02</div>
+            <h3 class="mt-1 font-bold text-lg">Analyse</h3>
+            <p class="mt-2 text-sm text-slate-600">The image is resized and normalised, then passed through the matching model on the server.</p>
+        </div>
+        <div>
+            <div class="text-sm font-bold text-slate-400">03</div>
+            <h3 class="mt-1 font-bold text-lg">Understand</h3>
+            <p class="mt-2 text-sm text-slate-600">You get the predicted class, plus a plain-English note on what it means and what to do next.</p>
+        </div>
+    </div>
+</section>
+
+<!-- Awareness -->
+<section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+    <div class="grid gap-6 md:grid-cols-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5">
+            <h3 class="font-semibold">What is cancer?</h3>
+            <p class="mt-2 text-sm text-slate-600">Uncontrolled growth of abnormal cells that can spread to other parts of the body.</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5">
+            <h3 class="font-semibold">Why early matters</h3>
+            <p class="mt-2 text-sm text-slate-600">Cancers caught at an early stage are far more likely to be treated successfully.</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5">
+            <h3 class="font-semibold">How it's found</h3>
+            <p class="mt-2 text-sm text-slate-600">Mammograms, CT scans, biopsies and blood tests, read by trained specialists.</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5">
+            <h3 class="font-semibold">Lowering the risk</h3>
+            <p class="mt-2 text-sm text-slate-600">Don't smoke, stay active, eat well and keep up with regular screenings.</p>
+        </div>
+    </div>
+</section>
+{% endblock %}

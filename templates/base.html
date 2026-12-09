@@ -1,0 +1,129 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}OncoScan{% endblock %} · Cancer Detection with Deep Learning</title>
+    <meta name="description" content="Upload a mammogram, a lung CT scan or a breast biopsy report and get an instant prediction from trained CNN and ML models.">
+    <link rel="icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+                    keyframes: {
+                        rise: { '0%': { opacity: 0, transform: 'translateY(12px)' }, '100%': { opacity: 1, transform: 'none' } },
+                    },
+                    animation: { rise: 'rise .6s ease-out both' },
+                },
+            },
+        };
+    </script>
+    <style>
+        .grid-bg {
+            background-image: radial-gradient(rgba(148,163,184,.25) 1px, transparent 1px);
+            background-size: 22px 22px;
+        }
+        .dropzone.dragging { border-color: var(--accent); background: rgba(255,255,255,.9); }
+    </style>
+    {% block head %}{% endblock %}
+</head>
+<body class="font-sans bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <header class="sticky top-0 z-30 bg-white/80 backdrop-blur border-b border-slate-200">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <a href="{% url 'home' %}" class="flex items-center gap-2 font-extrabold text-lg tracking-tight">
+                <img src="{% static 'favicon.svg' %}" alt="" class="w-8 h-8">
+                <span>Onco<span class="text-rose-500">Scan</span></span>
+            </a>
+            <nav class="flex items-center gap-1 text-sm font-medium">
+                <a href="{% url 'home' %}"
+                   class="px-3 py-2 rounded-lg {% if active == 'home' %}bg-slate-900 text-white{% else %}text-slate-600 hover:bg-slate-100{% endif %}">Home</a>
+                <a href="{% url 'predict_cancer' %}"
+                   class="px-3 py-2 rounded-lg {% if active == 'breast' %}bg-rose-500 text-white{% else %}text-slate-600 hover:bg-slate-100{% endif %}">Breast</a>
+                <a href="{% url 'lung_cancer_detection' %}"
+                   class="px-3 py-2 rounded-lg {% if active == 'lung' %}bg-sky-600 text-white{% else %}text-slate-600 hover:bg-slate-100{% endif %}">Lung</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="flex-1">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="border-t border-slate-200 bg-white">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 grid gap-4 md:grid-cols-2 text-sm text-slate-500">
+            <p>
+                <strong class="text-slate-700">Not a medical device.</strong>
+                OncoScan is a student project built to explore deep learning on medical images.
+                Its predictions can be wrong and must never replace a doctor's diagnosis.
+            </p>
+            <p class="md:text-right">
+                Built with Django, TensorFlow &amp; scikit-learn ·
+                <a href="https://github.com/AmanMalik06/cancer-detection-using-machine-learning" class="text-slate-700 font-medium hover:underline" target="_blank" rel="noopener">Source on GitHub</a>
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // Shared upload behaviour: drag & drop, file preview and a loading state
+        document.querySelectorAll('[data-dropzone]').forEach(function (zone) {
+            var input = zone.querySelector('input[type=file]');
+            var label = zone.querySelector('[data-filename]');
+            var preview = zone.querySelector('[data-preview]');
+
+            function show(file) {
+                if (!file) return;
+                label.textContent = file.name + ' · ' + (file.size / 1024).toFixed(0) + ' KB';
+                if (preview) {
+                    if (file.type.startsWith('image/')) {
+                        preview.src = URL.createObjectURL(file);
+                        preview.classList.remove('hidden');
+                    } else {
+                        preview.classList.add('hidden');
+                    }
+                }
+            }
+            input.addEventListener('change', function () { show(input.files[0]); });
+            ['dragenter', 'dragover'].forEach(function (e) {
+                zone.addEventListener(e, function (ev) { ev.preventDefault(); zone.classList.add('dragging'); });
+            });
+            ['dragleave', 'drop'].forEach(function (e) {
+                zone.addEventListener(e, function (ev) { ev.preventDefault(); zone.classList.remove('dragging'); });
+            });
+            zone.addEventListener('drop', function (ev) {
+                if (ev.dataTransfer.files.length) { input.files = ev.dataTransfer.files; show(input.files[0]); }
+            });
+        });
+        // "Try a sample" buttons: load the sample file into the form and submit it
+        document.querySelectorAll('[data-sample]').forEach(function (btn) {
+            btn.addEventListener('click', async function () {
+                var form = document.querySelector('form[data-loading]');
+                var input = form.querySelector('input[type=file]');
+                if (btn.dataset.type) {
+                    var radio = form.querySelector('input[name="upload-type"][value="' + btn.dataset.type + '"]');
+                    if (radio) radio.checked = true;
+                }
+                var res = await fetch(btn.dataset.sample);
+                var blob = await res.blob();
+                var dt = new DataTransfer();
+                dt.items.add(new File([blob], btn.dataset.sample.split('/').pop(), { type: blob.type }));
+                input.files = dt.files;
+                input.dispatchEvent(new Event('change'));
+                form.requestSubmit();
+            });
+        });
+        document.querySelectorAll('form[data-loading]').forEach(function (form) {
+            form.addEventListener('submit', function () {
+                var btn = form.querySelector('button[type=submit]');
+                btn.disabled = true;
+                btn.innerHTML = '<svg class="animate-spin w-5 h-5 mr-2 inline" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" opacity=".25"/><path d="M22 12a10 10 0 0 0-10-10" stroke="currentColor" stroke-width="3"/></svg>Analysing…';
+            });
+        });
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

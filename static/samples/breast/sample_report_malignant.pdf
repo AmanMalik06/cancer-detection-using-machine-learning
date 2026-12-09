@@ -1,0 +1,62 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 800] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 1823 >>
+stream
+BT /F1 14 Tf 40 770 Td (Fine Needle Aspirate - Cell Nuclei Measurements) Tj ET
+BT /F1 9 Tf 40 752 Td (Sample report for testing. Values from the public Wisconsin Diagnostic Breast Cancer dataset.) Tj ET
+BT /F1 10 Tf 40 720 Td (radius_mean: 17.99) Tj ET
+BT /F1 10 Tf 40 698 Td (texture_mean: 10.38) Tj ET
+BT /F1 10 Tf 40 676 Td (perimeter_mean: 122.8) Tj ET
+BT /F1 10 Tf 40 654 Td (area_mean: 1001) Tj ET
+BT /F1 10 Tf 40 632 Td (smoothness_mean: 0.1184) Tj ET
+BT /F1 10 Tf 40 610 Td (compactness_mean: 0.2776) Tj ET
+BT /F1 10 Tf 40 588 Td (concavity_mean: 0.3001) Tj ET
+BT /F1 10 Tf 40 566 Td (concave_points_mean: 0.1471) Tj ET
+BT /F1 10 Tf 40 544 Td (symmetry_mean: 0.2419) Tj ET
+BT /F1 10 Tf 40 522 Td (fractal_dimension_mean: 0.07871) Tj ET
+BT /F1 10 Tf 40 500 Td (radius_se: 1.095) Tj ET
+BT /F1 10 Tf 40 478 Td (texture_se: 0.9053) Tj ET
+BT /F1 10 Tf 40 456 Td (perimeter_se: 8.589) Tj ET
+BT /F1 10 Tf 40 434 Td (area_se: 153.4) Tj ET
+BT /F1 10 Tf 40 412 Td (smoothness_se: 0.006399) Tj ET
+BT /F1 10 Tf 40 390 Td (compactness_se: 0.04904) Tj ET
+BT /F1 10 Tf 40 368 Td (concavity_se: 0.05373) Tj ET
+BT /F1 10 Tf 40 346 Td (concave_points_se: 0.01587) Tj ET
+BT /F1 10 Tf 40 324 Td (symmetry_se: 0.03003) Tj ET
+BT /F1 10 Tf 40 302 Td (fractal_dimension_se: 0.006193) Tj ET
+BT /F1 10 Tf 40 280 Td (radius_worst: 25.38) Tj ET
+BT /F1 10 Tf 40 258 Td (texture_worst: 17.33) Tj ET
+BT /F1 10 Tf 40 236 Td (perimeter_worst: 184.6) Tj ET
+BT /F1 10 Tf 40 214 Td (area_worst: 2019) Tj ET
+BT /F1 10 Tf 40 192 Td (smoothness_worst: 0.1622) Tj ET
+BT /F1 10 Tf 40 170 Td (compactness_worst: 0.6656) Tj ET
+BT /F1 10 Tf 40 148 Td (concavity_worst: 0.7119) Tj ET
+BT /F1 10 Tf 40 126 Td (concave_points_worst: 0.2654) Tj ET
+BT /F1 10 Tf 40 104 Td (symmetry_worst: 0.4601) Tj ET
+BT /F1 10 Tf 40 82 Td (fractal_dimension_worst: 0.1189) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000002115 00000 n 
+trailer << /Size 6 /Root 1 0 R >>
+startxref
+2185
+%%EOF
