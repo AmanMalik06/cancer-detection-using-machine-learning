@@ -2,7 +2,8 @@
 
 <p align="center">
   A Django web app that detects <b>breast</b> and <b>lung</b> cancer from medical images and reports,
-  using two CNNs and a logistic regression model.
+  using two CNNs and a logistic regression model.<br>
+  <i>College final year project, B.E. Computer Science &amp; Engineering, Nitte Meenakshi Institute of Technology (NMIT), 2024–25.</i>
 </p>
 
 <p align="center">
