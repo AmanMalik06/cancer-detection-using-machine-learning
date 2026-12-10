@@ -19,7 +19,7 @@
 
 ## Try it in 30 seconds
 
-1. Open the **[live demo](https://huggingface.co/spaces/AmanMalik06/oncoscan)** (no sign-up needed).
+1. Open the **[live demo](https://oncoscan-wg5d.onrender.com)** (no sign-up needed).
 2. Go to **Breast** or **Lung** in the top bar.
 3. Click any of the sample scans under the upload box. The prediction and confidence show up on the right.
 
@@ -46,9 +46,9 @@ Every page has a row of **sample scans you can click** to try it instantly, so y
 
 ## Live demo
 
-**👉 [Open OncoScan](https://huggingface.co/spaces/AmanMalik06/oncoscan)**
+**👉 [Open OncoScan](https://oncoscan-wg5d.onrender.com)**
 
-It runs on a free Hugging Face Space, so if nobody has used it for a while the first load can take
+It runs on a free Render instance, so if nobody has used it for a while the first load can take
 a minute while it wakes up.
 
 ## Results
