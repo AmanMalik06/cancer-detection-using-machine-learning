@@ -17,8 +17,8 @@ INFO = {
 }
 
 # Example CT slices (IQ-OTH/NCCD) shown on the page so anyone can try it
-SAMPLES = [("samples/lung/benign_96.jpg", "Benign"), ("samples/lung/benign_97.jpg", "Benign"),
-           ("samples/lung/benign_98.jpg", "Benign"), ("samples/lung/malignant_6.jpg", "Malignant"),
+SAMPLES = [("samples/lung/benign_96.jpg", "Benign"), ("samples/lung/benign_98.jpg", "Benign"),
+           ("samples/lung/malignant_6.jpg", "Malignant"),
            ("samples/lung/malignant_98.jpg", "Malignant"), ("samples/lung/malignant_99.jpg", "Malignant")]
 
 # Load the model once when the server starts, not on every request

@@ -24,6 +24,17 @@
 2. Go to **Breast** or **Lung** in the top bar.
 3. Click any of the sample scans under the upload box. The prediction and confidence show up on the right.
 
+If you'd rather upload files yourself, grab the **[sample pack (.zip)](static/samples/oncoscan-samples.zip?raw=true)**
+or pick individual files from [`static/samples/`](static/samples). It has:
+
+| Folder | What's inside | Source |
+|---|---|---|
+| `breast/` | 3 benign + 3 malignant breast tissue images | BreakHis |
+| `breast/` | 1 benign + 1 malignant biopsy report PDF | Wisconsin Diagnostic (WDBC) |
+| `lung/` | 2 benign + 3 malignant lung CT slices | IQ-OTH/NCCD |
+
+Sources and licences are listed in [`static/samples/CREDITS.md`](static/samples/CREDITS.md).
+
 Want to run it locally instead? Clone the repo and double-click **`run.bat`** (Windows) or run **`./run.sh`** (macOS/Linux).
 It sets everything up on the first run and opens the app in your browser.
 
@@ -145,6 +156,7 @@ The datasets themselves aren't in this repo because of their size. If you want t
 
 The sample images in `static/samples/` are a handful of examples taken from BreakHis and IQ-OTH/NCCD. The two sample PDF
 reports were made from real rows of the WDBC dataset so the report reader has something to parse.
+Full citations and licences are in [`static/samples/CREDITS.md`](static/samples/CREDITS.md).
 
 ## Important
 
